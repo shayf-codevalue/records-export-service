@@ -10,12 +10,12 @@ function rec(id: number, iso: string): Record {
 }
 
 describe('getDateRange', () => {
-  it('ends at the start of today (UTC)', () => {
+  it('ends at the current moment (so today is included)', () => {
     const { end } = getDateRange(NOW, 7);
-    expect(end.toISOString()).toBe('2026-03-15T00:00:00.000Z');
+    expect(end.toISOString()).toBe('2026-03-15T12:00:00.000Z');
   });
 
-  it('starts `days` days before the end', () => {
+  it('starts `days` days before the start of today', () => {
     const { start } = getDateRange(NOW, 7);
     expect(start.toISOString()).toBe('2026-03-08T00:00:00.000Z');
   });
@@ -26,6 +26,12 @@ describe('filterRecent', () => {
     const records = [rec(1, '2026-03-12T09:00:00Z')]; // 3 days ago
     const result = filterRecent(records, NOW, 7);
     expect(result.map((r) => r.id)).toEqual([1]);
+  });
+
+  it('includes a record created earlier today (regression: TICKET-4821)', () => {
+    const records = [rec(9, '2026-03-15T09:00:00Z')]; // today, before NOW
+    const result = filterRecent(records, NOW, 7);
+    expect(result.map((r) => r.id)).toEqual([9]);
   });
 
   it('excludes a record older than the window', () => {

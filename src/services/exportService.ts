@@ -13,16 +13,15 @@ function startOfUTCDay(d: Date): Date {
 }
 
 /**
- * Compute the [start, end) window for "the last `days` days".
+ * Compute the [start, end] window for "the last `days` days".
  *
- * The window starts at midnight `days` days ago and ends at the start of
- * today, so we always export whole days.
+ * The window starts at midnight `days` days ago and ends at the current
+ * moment, so records created earlier today are included in the export.
  */
 export function getDateRange(now: Date, days: number): DateRange {
-  const end = startOfUTCDay(now);
-  const start = new Date(end);
+  const start = startOfUTCDay(now);
   start.setUTCDate(start.getUTCDate() - days);
-  return { start, end };
+  return { start, end: new Date(now) };
 }
 
 /**
@@ -33,7 +32,7 @@ export function filterRecent(records: Record[], now: Date, days: number): Record
   return records
     .filter((r) => {
       const t = new Date(r.createdAt);
-      return t >= start && t < end;
+      return t >= start && t <= end;
     })
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
