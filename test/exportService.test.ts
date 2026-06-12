@@ -10,14 +10,14 @@ function rec(id: number, iso: string): Record {
 }
 
 describe('getDateRange', () => {
-  it('ends at the start of today (UTC)', () => {
+  it('ends at the start of tomorrow (UTC) so today is included', () => {
     const { end } = getDateRange(NOW, 7);
-    expect(end.toISOString()).toBe('2026-03-15T00:00:00.000Z');
+    expect(end.toISOString()).toBe('2026-03-16T00:00:00.000Z');
   });
 
-  it('starts `days` days before the end', () => {
+  it('spans `days` calendar days counting today', () => {
     const { start } = getDateRange(NOW, 7);
-    expect(start.toISOString()).toBe('2026-03-08T00:00:00.000Z');
+    expect(start.toISOString()).toBe('2026-03-09T00:00:00.000Z');
   });
 });
 
@@ -34,10 +34,22 @@ describe('filterRecent', () => {
     expect(result).toHaveLength(0);
   });
 
+  it('includes a record created today (regression: TICKET-4821)', () => {
+    const records = [rec(9, '2026-03-15T09:15:00Z')]; // today
+    const result = filterRecent(records, NOW, 7);
+    expect(result.map((r) => r.id)).toEqual([9]);
+  });
+
   it('includes a record exactly at the start boundary', () => {
-    const records = [rec(3, '2026-03-08T00:00:00Z')];
+    const records = [rec(3, '2026-03-09T00:00:00Z')];
     const result = filterRecent(records, NOW, 7);
     expect(result.map((r) => r.id)).toEqual([3]);
+  });
+
+  it('excludes a record at the start of tomorrow (end boundary is exclusive)', () => {
+    const records = [rec(6, '2026-03-16T00:00:00Z')];
+    const result = filterRecent(records, NOW, 7);
+    expect(result).toHaveLength(0);
   });
 
   it('returns records sorted oldest-first', () => {
