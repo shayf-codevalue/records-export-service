@@ -10,14 +10,14 @@ function rec(id: number, iso: string): Record {
 }
 
 describe('getDateRange', () => {
-  it('ends at the start of today (UTC)', () => {
+  it('ends at the start of tomorrow (UTC) so today is included', () => {
     const { end } = getDateRange(NOW, 7);
-    expect(end.toISOString()).toBe('2026-03-15T00:00:00.000Z');
+    expect(end.toISOString()).toBe('2026-03-16T00:00:00.000Z');
   });
 
   it('starts `days` days before the end', () => {
     const { start } = getDateRange(NOW, 7);
-    expect(start.toISOString()).toBe('2026-03-08T00:00:00.000Z');
+    expect(start.toISOString()).toBe('2026-03-09T00:00:00.000Z');
   });
 });
 
@@ -35,9 +35,16 @@ describe('filterRecent', () => {
   });
 
   it('includes a record exactly at the start boundary', () => {
-    const records = [rec(3, '2026-03-08T00:00:00Z')];
+    const records = [rec(3, '2026-03-09T00:00:00Z')];
     const result = filterRecent(records, NOW, 7);
     expect(result.map((r) => r.id)).toEqual([3]);
+  });
+
+  it('includes a record created earlier today (TICKET-4821)', () => {
+    // NOW is 2026-03-15T12:00:00Z; this record was created at 09:00 today.
+    const records = [rec(6, '2026-03-15T09:00:00Z')];
+    const result = filterRecent(records, NOW, 7);
+    expect(result.map((r) => r.id)).toEqual([6]);
   });
 
   it('returns records sorted oldest-first', () => {

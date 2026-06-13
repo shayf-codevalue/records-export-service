@@ -15,11 +15,13 @@ function startOfUTCDay(d: Date): Date {
 /**
  * Compute the [start, end) window for "the last `days` days".
  *
- * The window starts at midnight `days` days ago and ends at the start of
- * today, so we always export whole days.
+ * The window ends at the start of *tomorrow* (UTC) so that records created
+ * earlier today are included, and starts `days` whole days before that — i.e.
+ * today plus the preceding `days - 1` days.
  */
 export function getDateRange(now: Date, days: number): DateRange {
   const end = startOfUTCDay(now);
+  end.setUTCDate(end.getUTCDate() + 1);
   const start = new Date(end);
   start.setUTCDate(start.getUTCDate() - days);
   return { start, end };
